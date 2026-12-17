@@ -1,5 +1,6 @@
 """API entry point: sign-in, approvals, audit, dashboard and demo controls. Modules plug in below."""
 import csv
+import hmac
 import io
 import os
 import time
@@ -18,10 +19,10 @@ from sqlalchemy import func  # noqa: E402
 from . import seed  # noqa: E402
 from .core import approvals, audit, llm, regions  # noqa: E402
 from .core.security import current_user, make_token  # noqa: E402
-from .db import PG, SNAPSHOT, advance, clock_offset_hours, get_db, has_snapshot, load_clock, now, restore_snapshot, Session  # noqa: E402
+from .db import PG, SNAPSHOT, engine, advance, clock_offset_hours, get_db, has_snapshot, load_clock, now, restore_snapshot, Session  # noqa: E402
 from .models import Approval, AtsWrite, AuditEvent, Client, Job, LlmUsage, Placement, Submission, Task, Timing, User  # noqa: E402
 from .modules import m1, m2, m3, m4, m5, m6, m7, m8, m9, rules  # noqa: E402
-from .settings import AGENCY, CONFIG, DEMO_PASSWORD, REGIONS  # noqa: E402
+from .settings import AGENCY, CONFIG, DEMO_PASSWORD, REGIONS, SECRET  # noqa: E402
 
 
 @asynccontextmanager
@@ -50,7 +51,7 @@ api = APIRouter(prefix="/api")
 @app.middleware("http")
 async def shared_state(request: Request, call_next):
     """Every running copy of the app reads the demo clock and the approved rule changes from the database."""
-    if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+    if request.url.path.startswith("/api/") and request.url.path not in ("/api/health", "/api/demo/load"):
         with Session() as db:
             load_clock(db)
             regions.apply_saved(db)
@@ -248,6 +249,25 @@ def region_rules(user=Depends(current_user)):
 
 
 # --- Demo controls ----------------------------------------------------------------------------------
+
+@api.post("/demo/load")
+def load_data(request: Request):
+    """Hosted only: loads the demo data inside the hosting region, next to the database.
+    Needs the instance secret, so only the person who set it up can run it. One load at a time."""
+    if not PG or not hmac.compare_digest(request.headers.get("x-load-key", ""), SECRET):
+        raise HTTPException(404, "Not found.")
+    with engine.connect() as c:
+        if not c.exec_driver_sql("SELECT pg_try_advisory_lock(7310)").scalar():
+            raise HTTPException(409, "The data is already being loaded.")
+        try:
+            t = time.perf_counter()
+            seed.build(verbose=False)
+            with Session() as db:
+                regions.apply_saved(db)
+            return {"ok": True, "seconds": round(time.perf_counter() - t, 1)}
+        finally:
+            c.exec_driver_sql("SELECT pg_advisory_unlock(7310)")
+
 
 @api.post("/demo/reset")
 def reset(user=Depends(current_user), db=Depends(get_db)):
