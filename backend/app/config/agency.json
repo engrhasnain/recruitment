@@ -1,0 +1,41 @@
+{
+  "agency": {
+    "name": "Tarnwick Talent",
+    "tagline": "Fictional agency. Every person, company and document is generated.",
+    "address": "1 Example Yard, London (fictional)",
+    "domain": "tarnwick.example",
+    "brand_color": "0F4C3A"
+  },
+  "seed": {"random_seed": 1216, "candidates": 10000, "clients": 300, "placements": 2000, "jobs": 60, "submissions": 150,
+           "silent_submissions": 20, "recent_placements": 25, "risky_placements": 5, "workers": 40,
+           "duplicates": 200, "fraud_profiles": 20, "timesheets": 200, "timesheet_errors": 10},
+  "m1": {"lapsed_after_months": 12, "top_n": 50, "max_touches": 3, "touch_gap_days": 5, "mailbox_daily_limit": 40},
+  "m2": {"active_months": 6},
+  "m3": {"remove_from_client_cv": ["email", "phone", "address", "date_of_birth", "photo"], "protection_months_default": 12},
+  "m6": {"feedback_hours": 48, "at_risk_hours": 120},
+  "m7": {"guarantee_alert_days": 14, "checkin_days": [7, 30, 60]},
+  "m8": {"stale_months": 18},
+  "m9": {"expiry_alert_days": [30, 14, 7]},
+  "fairness": {"flag_below": 0.8},
+  "steps_per_placement": {"_note": "Assumed AI steps behind one placement, used for the cost per placement.", "job_brief": 1, "bd_outreach": 1, "reactivation": 1, "submission_pack": 1, "feedback_nudge": 1, "counter_offer": 1, "touchpoint": 9},
+  "llm": {
+    "models": {
+      "draft": "claude-opus-5-5",
+      "extract": "claude-haiku-5-5",
+      "classify": "claude-haiku-5-5"
+    },
+    "price_per_million": {"claude-opus-5-5": [4.0, 20.0], "claude-haiku-5-5": [0.1, 0.5]},
+    "budget_usd_per_call": 0.10
+  },
+  "manual_baseline_minutes": {
+    "_note": "Assumptions for the demo, not client results. Replace with the prospect's own numbers.",
+    "lapsed_client_research": 90,
+    "outreach_draft": 12,
+    "database_audit": 2400,
+    "reactivation_draft": 8,
+    "submission_pack": 45,
+    "job_brief": 40,
+    "feedback_nudge": 6,
+    "touchpoint_plan": 15
+  }
+}

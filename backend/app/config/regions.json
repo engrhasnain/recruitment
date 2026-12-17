@@ -1,0 +1,47 @@
+{
+  "_note": "Starting values from section 7 of the product spec. Every value is a placeholder until the client's counsel confirms it. This is not legal advice.",
+  "GB": {
+    "name": "United Kingdom", "currency": "GBP", "symbol": "£",
+    "b2b_email": {"value": "opt_out", "text": "Cold email allowed to corporate addresses under PECR, with an opt-out. Sole traders count as individuals and need consent.", "confirmed_on": null},
+    "sole_trader_needs_consent": true,
+    "candidate_message_needs_consent": {"value": false, "text": "Candidate reactivation by email with an opt-out; a justified retention period is needed.", "confirmed_on": null},
+    "retention_months": {"value": 24, "text": "No fixed UK number. 24 months is a placeholder for the client's own policy.", "confirmed_on": null},
+    "pay_range_required": {"value": false, "text": "No blanket rule recorded. Confirm with counsel for each client.", "confirmed_on": null},
+    "ask_pay_history": {"value": false, "text": "Policy: ask for salary expectations only, never pay history.", "confirmed_on": null},
+    "ai_selection": {"value": "human_decides", "text": "UK GDPR limits decisions made solely by automated means. A person makes every decision here.", "confirmed_on": null},
+    "work_auth_question": "Do you have the right to work in the UK, or would you need sponsorship? (Yes / Need sponsorship / Not sure)"
+  },
+  "US": {
+    "name": "United States", "currency": "USD", "symbol": "$",
+    "b2b_email": {"value": "opt_out", "text": "Allowed without prior consent under CAN-SPAM, with sender identity, a physical address and a working opt-out.", "confirmed_on": null},
+    "sole_trader_needs_consent": false,
+    "candidate_message_needs_consent": {"value": false, "text": "Email allowed with an opt-out. SMS rules vary and are switched off in the demo.", "confirmed_on": null},
+    "retention_months": {"value": 48, "text": "Varies by state and record type. 48 months is a placeholder.", "confirmed_on": null},
+    "pay_range_required": {"value": true, "text": "Several states and cities require a pay range in postings. The demo applies the strict rule everywhere in the US.", "confirmed_on": null},
+    "ask_pay_history": {"value": false, "text": "Banned in some jurisdictions, so never asked.", "confirmed_on": null},
+    "ai_selection": {"value": "human_decides", "text": "New York City Local Law 144 requires a bias audit and notice even when a person decides. Other states have their own rules.", "confirmed_on": null},
+    "work_auth_question": "Are you legally authorised to work in the US, and will you now or in future need sponsorship? (Yes / Need sponsorship / Not sure)"
+  },
+  "DE": {
+    "name": "Germany", "currency": "EUR", "symbol": "€",
+    "b2b_email": {"value": "consent", "text": "Cold B2B email needs prior consent. Without it the system creates a LinkedIn or phone task instead of an email.", "confirmed_on": null},
+    "sole_trader_needs_consent": true,
+    "candidate_message_needs_consent": {"value": true, "text": "Candidate reactivation needs a valid consent record.", "confirmed_on": null},
+    "retention_months": {"value": 12, "text": "No EU-wide period. 12 months is a placeholder.", "confirmed_on": null},
+    "pay_range_required": {"value": true, "text": "Pay Transparency Directive: pay or a range must be given to candidates.", "confirmed_on": null},
+    "ask_pay_history": {"value": false, "text": "Pay Transparency Directive bans questions about pay history.", "confirmed_on": null},
+    "ai_selection": {"value": "human_decides", "text": "GDPR rules on automated decisions apply now. EU AI Act treats recruitment AI as high risk.", "confirmed_on": null},
+    "work_auth_question": "Are you entitled to work in Germany, or would you need a permit? (Yes / Need a permit / Not sure)"
+  },
+  "NL": {
+    "name": "Netherlands", "currency": "EUR", "symbol": "€",
+    "b2b_email": {"value": "opt_out", "text": "B2B email allowed on legitimate interest, with an opt-out.", "confirmed_on": null},
+    "sole_trader_needs_consent": true,
+    "candidate_message_needs_consent": {"value": true, "text": "Candidate reactivation needs a valid consent record.", "confirmed_on": null},
+    "retention_months": {"value": 12, "text": "No EU-wide period. 12 months is a placeholder.", "confirmed_on": null},
+    "pay_range_required": {"value": true, "text": "Pay Transparency Directive: pay or a range must be given to candidates.", "confirmed_on": null},
+    "ask_pay_history": {"value": false, "text": "Pay Transparency Directive bans questions about pay history.", "confirmed_on": null},
+    "ai_selection": {"value": "human_decides", "text": "GDPR rules on automated decisions apply now. EU AI Act treats recruitment AI as high risk.", "confirmed_on": null},
+    "work_auth_question": "Are you entitled to work in the Netherlands, or would you need a permit? (Yes / Need a permit / Not sure)"
+  }
+}

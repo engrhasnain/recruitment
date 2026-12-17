@@ -1,0 +1,46 @@
+{
+  "_note": "Approved screening script. The consultant approves the wording and the rubric once per job, so the assistant can answer within seconds at any hour. The assistant never tells a candidate yes or no.",
+  "version": "screening_script@1.1",
+  "en": {
+    "label": "English",
+    "hello": "Hi {name}, I am the AI assistant at {agency}. You are talking to an automated assistant, not a person. I will ask six short questions about the {job} role in {city}. A consultant reads every answer and makes every decision. Type HUMAN at any time to reach a person.",
+    "availability": "When could you start, and how much notice do you need to give?",
+    "location": "The role is in {city} ({remote}). Does that work for you?",
+    "location_open": "The role is in {city}. Does that work for you?",
+    "interest": "What interests you about this role?",
+    "skill": "Tell me about a recent piece of work where you used {skill}.",
+    "salary": "The pay range is {pay}. What salary would you expect?",
+    "salary_open": "What salary would you expect?",
+    "human": "Of course. I have asked {consultant} to contact you. You do not need to answer any more questions.",
+    "done": "Thank you, that is everything. {consultant} will read your answers and get back to you.",
+    "after": "Your answers are with {consultant}. If you want to add something, they will see it here."
+  },
+  "de": {
+    "label": "Deutsch",
+    "hello": "Hallo {name}, ich bin der KI-Assistent von {agency}. Sie sprechen mit einem automatischen Assistenten, nicht mit einem Menschen. Ich stelle Ihnen sechs kurze Fragen zur Stelle {job} in {city}. Eine Beraterin oder ein Berater liest jede Antwort und trifft jede Entscheidung. Schreiben Sie jederzeit MENSCH, um eine Person zu erreichen.",
+    "availability": "Wann könnten Sie anfangen, und wie lang ist Ihre Kündigungsfrist?",
+    "location": "Die Stelle ist in {city} ({remote}). Passt das für Sie?",
+    "location_open": "Die Stelle ist in {city}. Passt das für Sie?",
+    "interest": "Was interessiert Sie an dieser Stelle?",
+    "skill": "Erzählen Sie mir von einer aktuellen Aufgabe, bei der Sie {skill} eingesetzt haben.",
+    "salary": "Die Gehaltsspanne ist {pay}. Welches Gehalt erwarten Sie?",
+    "salary_open": "Welches Gehalt erwarten Sie?",
+    "human": "Gerne. Ich habe {consultant} gebeten, sich bei Ihnen zu melden. Sie müssen keine weiteren Fragen beantworten.",
+    "done": "Vielen Dank, das war alles. {consultant} liest Ihre Antworten und meldet sich bei Ihnen.",
+    "after": "Ihre Antworten liegen bei {consultant}. Ergänzungen sind hier sichtbar."
+  },
+  "nl": {
+    "label": "Nederlands",
+    "hello": "Hallo {name}, ik ben de AI-assistent van {agency}. Je praat met een automatische assistent, niet met een persoon. Ik stel zes korte vragen over de functie {job} in {city}. Een consultant leest elk antwoord en neemt elke beslissing. Typ MENS om op elk moment een persoon te spreken.",
+    "availability": "Wanneer kun je beginnen en wat is je opzegtermijn?",
+    "location": "De functie is in {city} ({remote}). Past dat bij jou?",
+    "location_open": "De functie is in {city}. Past dat bij jou?",
+    "interest": "Wat spreekt je aan in deze functie?",
+    "skill": "Vertel over een recente opdracht waarbij je {skill} gebruikte.",
+    "salary": "Het salaris ligt tussen {pay}. Welk salaris verwacht je?",
+    "salary_open": "Welk salaris verwacht je?",
+    "human": "Natuurlijk. Ik heb {consultant} gevraagd contact met je op te nemen. Je hoeft geen vragen meer te beantwoorden.",
+    "done": "Dank je, dat was alles. {consultant} leest je antwoorden en neemt contact met je op.",
+    "after": "Je antwoorden liggen bij {consultant}. Aanvullingen zijn hier zichtbaar."
+  }
+}

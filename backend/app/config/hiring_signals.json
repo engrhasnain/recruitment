@@ -1,0 +1,8 @@
+{"_note": "Static demo file. Live deployments plug in approved job feeds, careers pages and licensed news sources. Sites whose terms forbid scraping are never used.",
+ "templates": [
+  {"type": "careers_page", "source": "Company careers page", "headline": "{company} has {n} open {sector} roles on its careers page"},
+  {"type": "funding", "source": "Funding news feed", "headline": "{company} announced a {amt} growth round"},
+  {"type": "expansion", "source": "Business news feed", "headline": "{company} is opening a second site in {city}"},
+  {"type": "leadership", "source": "Business news feed", "headline": "{company} appointed a new {sector} director"},
+  {"type": "job_feed", "source": "Approved job feed API", "headline": "{company} reposted {title} role after 30 days unfilled"}
+ ]}

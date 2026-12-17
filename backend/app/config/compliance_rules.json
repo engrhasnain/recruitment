@@ -1,0 +1,11 @@
+{"_note": "Confirmed by the client's compliance lead before go-live. The platform records that a check was done. It does not make a legal determination.",
+ "GB": {"temp": ["Right-to-work evidence", "Proof of identity", "Two references", "Signed contract for services", "Key information document"],
+        "contract": ["Right-to-work evidence", "Proof of identity", "Signed contract", "Professional qualifications"],
+        "umbrella": ["Right-to-work evidence", "Proof of identity", "Umbrella company due-diligence check", "Signed contract", "Key information document"]},
+ "US": {"temp": ["Employment eligibility form (I-9) evidence", "Proof of identity", "Signed offer letter", "Background check consent"],
+        "contract": ["Employment eligibility form (I-9) evidence", "Signed contract", "Professional licence"]},
+ "DE": {"temp": ["Work entitlement evidence", "Proof of identity", "Temporary-work contract", "Qualification certificates"],
+        "contract": ["Work entitlement evidence", "Signed contract", "Qualification certificates"]},
+ "NL": {"temp": ["Work entitlement evidence", "Proof of identity", "Agency-work contract", "References"],
+        "contract": ["Work entitlement evidence", "Signed contract", "Qualification certificates"]},
+ "expiring": ["Right-to-work evidence", "Work entitlement evidence", "Employment eligibility form (I-9) evidence", "Professional licence", "Umbrella company due-diligence check", "Professional qualifications"]}
