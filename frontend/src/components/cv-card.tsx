@@ -25,7 +25,7 @@ export function CvCard() {
     setMade(null);
     setF({ ...EMPTY, name: v("Name"), email: v("Email"), phone: v("Phone"), title: pick(opt?.titles ?? [], v("Job title")), city: pick((opt?.cities ?? []).map((c: Any) => c.name), v("Location")), years: v("Years of experience") || "0" });
   };
-  const read = (x: File | null) => run("cv", async () => show(x ? await api.upload("/m8/cv-file", x) : await api.post("/m8/parse-cv", { text })), true);
+  const read = (x: File | null) => run("cv", async () => { if (x && x.size > 4 * 1024 * 1024) throw new Error("This file is larger than 4 MB."); return show(x ? await api.upload("/m8/cv-file", x) : await api.post("/m8/parse-cv", { text })); }, true);
   const save = () => run("save", async () => {
     const body = file ?? new File([text], "pasted-cv.txt", { type: "text/plain" });
     setMade(await api.upload(`/m8/candidates?${new URLSearchParams(f)}`, body));

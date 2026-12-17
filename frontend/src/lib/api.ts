@@ -26,7 +26,7 @@ async function call(method: string, path: string, body?: unknown, file?: File) {
   }
   if (!r.ok) {
     const d = await r.json().catch(() => null);
-    const msg = typeof d?.detail === "string" ? d.detail : r.status === 422 ? "Some details are missing or not valid." : "Something went wrong on the server. Try again.";
+    const msg = typeof d?.detail === "string" ? d.detail : r.status === 422 ? "Some details are missing or not valid." : r.status === 413 ? "This file is too large. The limit is 4 MB." : "Something went wrong on the server. Try again.";
     throw new ApiError(msg, r.status);
   }
   return r;

@@ -16,7 +16,7 @@ for (let run = 1; run <= runs; run++) {
     p.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
     p.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
     p.on("response", (r) => r.status() >= 500 && problems.push(`${r.status()} ${r.url()}`));
-    p.setDefaultTimeout(15000);
+    p.setDefaultTimeout(process.env.DEMO_URL ? 60000 : 15000);   // a hosted site over a slow line needs longer
     return p;
   };
   let step = "", k = 0;

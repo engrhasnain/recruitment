@@ -33,6 +33,25 @@ Open http://127.0.0.1:3100. While changing code, use `npm run dev` instead of th
 
 **Reset demo** (top right) restores the clean state. To present, follow `docs/demo-script.md`.
 
+## Online (Vercel)
+
+Live at https://recruitment-agency-ai-demo.vercel.app, on free plans only (Vercel Hobby and Neon free). Two Vercel projects share this repo:
+
+| Project | Folder | Settings it needs |
+|---|---|---|
+| `recruitment-agency-ai-demo` (website) | `frontend` | `AGENCY_API_URL=https://recruitment-agency-ai-demo-api.vercel.app` |
+| `recruitment-agency-ai-demo-api` (API) | `backend` | `DATABASE_URL` (added by the Neon integration), `AGENCY_SECRET` (long random value) |
+
+Both run in Frankfurt (`fra1`), next to the database. The website passes `/api/*` on to the API project, so people only ever use one address.
+
+Deploy from each folder with `vercel deploy --prod`. After a deploy that changes the data model, or to refresh the dates, reload the data on the server (about 20 seconds):
+
+```
+curl -X POST https://recruitment-agency-ai-demo-api.vercel.app/api/demo/load -H "x-load-key: <AGENCY_SECRET>"
+```
+
+Online, the demo clock and approved rule changes are kept in the database, because Vercel runs several copies of the API at once. Uploaded CVs are limited to 4 MB, because Vercel refuses requests over 4.5 MB.
+
 ## AI mode
 
 Without a key, drafts come from the offline drafting engine: rules and templates that use the same inputs, evidence checks and approval steps. No AI model is called.
@@ -88,7 +107,7 @@ Edit the `seed` section, agency name or colours in `backend/app/config/agency.js
 | PostgreSQL with vector search | SQLite and skill matching | One file, no server on the presenter's laptop, reset in under a second |
 | Celery or Temporal | Timers worked out from the demo clock | Nothing runs in the background, and time can be skipped |
 | Microsoft or Google sign-in | Three demo accounts | Single sign-on needs a client tenant |
-| One-command client deployment | Two commands on one laptop | Infrastructure code depends on whose cloud is used, which is still an open question |
+| One-command client deployment | Two commands on one laptop, or the two Vercel projects above | Infrastructure code depends on whose cloud is used, which is still an open question |
 
 ## Not built
 
@@ -101,4 +120,4 @@ Edit the `seed` section, agency name or colours in `backend/app/config/agency.js
 - Screening questions written freely for each job. The chat asks six set questions, filled in with the job's place and the skill the consultant picks.
 - Live evaluation of AI output. The tests cover the offline engine and the safety checks around a live model.
 - The teaser and walkthrough recordings.
-- A security review. Do not put this on the internet or load real personal data as it stands.
+- A security review. The online copy holds invented data only. Do not load real personal data into it, and anyone with the link and the demo password can use it and press Reset.

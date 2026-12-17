@@ -122,7 +122,7 @@ def decide(body: Decide, db=Depends(get_db), user=Depends(current_user)):
         raise HTTPException(422, "Edit one item at a time.")
     results = []
     for aid in dict.fromkeys(body.ids):
-        a = db.get(Approval, aid)
+        a = db.get(Approval, aid, with_for_update=True)   # a second click at the same moment waits, then sees it is decided
         if not a:
             results.append({"id": aid, "status": "error", "result": "Not found."})
             continue
