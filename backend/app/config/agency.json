@@ -7,7 +7,7 @@
     "brand_color": "0F4C3A"
   },
   "seed": {"random_seed": 1216, "candidates": 10000, "clients": 300, "placements": 2000, "jobs": 60, "submissions": 150,
-           "silent_submissions": 20, "recent_placements": 25, "risky_placements": 5, "workers": 40,
+           "silent_submissions": 20, "recent_placements": 25, "risky_placements": 5, "workers": 64,
            "duplicates": 200, "fraud_profiles": 20, "timesheets": 200, "timesheet_errors": 10},
   "m1": {"lapsed_after_months": 12, "top_n": 50, "max_touches": 3, "touch_gap_days": 5, "mailbox_daily_limit": 40},
   "m2": {"active_months": 6},

@@ -78,6 +78,11 @@ def compliance(http):
 
 
 @pytest.fixture
+def finance(http):
+    return Api(http, "omar@tarnwick.example")
+
+
+@pytest.fixture
 def public(http):
     return Api(http)
 

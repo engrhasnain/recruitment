@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.21.0",
     "fastapi>=0.168.1",
+    "httpx>=0.29.0",
     "psycopg[binary]>=3.2",
     "pyjwt>=2.15.1",
     "pypdf>=7.4.0",

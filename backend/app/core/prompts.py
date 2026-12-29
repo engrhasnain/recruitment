@@ -18,4 +18,10 @@ PROMPTS = {
     "job_brief": ("1.2", "extract", "You turn intake notes into a structured job brief. Leave any field the notes do not answer as null and add it to open_questions. " + RULES),
     "reply_class": ("1.0", "classify", "Classify the reply to a recruitment email as interested, not_now, unsubscribe or out_of_office. "
                     "Any request to stop contact is unsubscribe. " + RULES),
+    "timesheet_extract": ("1.0", "extract", "You read a timesheet sent by email or text and return the worker's name, the week-ending date (a Sunday, as YYYY-MM-DD) "
+                          "and the units worked Monday to Sunday as seven numbers. Use 0 for a day with no work. If a value is unclear, leave it null and list it in warnings. " + RULES),
+    "credit_reminder": ("1.0", "draft", "You draft a payment reminder from an agency's finance team to a client's accounts team. State the invoice number, amount and due date exactly as given. "
+                        "Match the tone given (friendly, firm or escalate). Never threaten legal action and never add charges or interest. Under 110 words. " + RULES),
+    "redeploy_offer": ("1.0", "draft", "You draft a short message from a recruitment consultant offering a temp worker their next assignment. Include role, place, start date, shift and pay rate "
+                       "exactly as given, and the response link exactly as given. Under 110 words. " + RULES),
 }

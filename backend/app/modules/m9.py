@@ -43,7 +43,7 @@ def blockers(items):
 def view(db, w):
     items = db.query(ComplianceItem).filter_by(worker_id=w.id).order_by(ComplianceItem.id).all()
     stop = blockers(items)
-    return {"id": w.id, "name": w.name, "country": w.country, "type": w.type, "client": db.get(Client, w.client_id).name, "role": w.role, "start": w.assignment_start, "end": w.assignment_end, "ready": w.ready, "umbrella": w.umbrella,
+    return {"id": w.id, "name": w.name, "country": w.country, "type": w.type, "client": db.get(Client, w.client_id).name, "role": w.role, "start": w.assignment_start, "end": w.assignment_end, "ready": w.ready, "status": w.status, "umbrella": w.umbrella,
             "blockers": stop, "complete": len(items) - len(stop), "total": len(items),
             "items": [{"id": i.id, "name": i.name, "status": i.status, "evidence_ref": i.evidence_ref, "expires_on": i.expires_on, "alert": bucket(i.expires_on), "checked_by": i.checked_by, "checked_at": i.checked_at,
                        "can_expire": i.name in COMPLIANCE["expiring"]} for i in items]}
@@ -58,7 +58,7 @@ def workers(region: str | None = None, db=Depends(get_db), user=Depends(current_
     pend = {a.payload.get("item_id") for a in db.query(Approval).filter_by(kind="document_chase", status="pending")}
     alerts = sorted([{"worker_id": w["id"], "worker": w["name"], "country": w["country"], "item_id": i["id"], "item": i["name"], "expires_on": i["expires_on"], "alert": i["alert"], "chasing": i["id"] in pend}
                      for w in rows for i in w["items"] if i["alert"] is not None], key=lambda x: x["expires_on"])
-    rows.sort(key=lambda w: (not w["blockers"], w["start"]))
+    rows.sort(key=lambda w: (not w["blockers"], w["status"] == "available", w["start"]))
     return {"workers": rows, "alerts": alerts, "types": {c: list(v) for c, v in COMPLIANCE.items() if c in REGIONS}}
 
 

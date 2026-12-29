@@ -18,7 +18,7 @@ class User(Base):
     id: Mapped[int] = pk()
     name: Mapped[str]
     email: Mapped[str] = mapped_column(unique=True)
-    role: Mapped[str]  # owner | consultant | compliance
+    role: Mapped[str]  # owner | consultant | compliance | finance
     title: Mapped[str]
 
 
@@ -393,6 +393,7 @@ class Chat(Base):
 
 
 class Worker(Base):
+    """A temp or contractor and their current (or last) assignment."""
     __tablename__ = "workers"
     id: Mapped[int] = pk()
     candidate_id: Mapped[int] = mapped_column(ForeignKey("candidates.id"))
@@ -401,11 +402,22 @@ class Worker(Base):
     type: Mapped[str]  # temp | contract | umbrella
     client_id: Mapped[int] = mapped_column(ForeignKey("clients.id"))
     role: Mapped[str]
-    rate: Mapped[float]
+    rate: Mapped[float]  # pay rate per unit
     assignment_start: Mapped[date]
     assignment_end: Mapped[date]
     ready: Mapped[bool] = mapped_column(default=False)
     umbrella: Mapped[dict | None] = mapped_column(JSON)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), default=1)
+    charge_rate: Mapped[float] = mapped_column(default=0)
+    unit: Mapped[str] = mapped_column(default="hour")  # hour | day
+    sector: Mapped[str] = mapped_column(default="")
+    city: Mapped[str] = mapped_column(default="")
+    skills: Mapped[list] = mapped_column(JSON, default=list)
+    shift: Mapped[str] = mapped_column(default="")
+    max_hours: Mapped[float] = mapped_column(default=48)
+    opted_out: Mapped[bool] = mapped_column(default=False)  # signed opt-out of the 48-hour week
+    status: Mapped[str] = mapped_column(default="working")  # starting | working | available
+    token: Mapped[str] = mapped_column(default="", index=True)
 
 
 class ComplianceItem(Base):
@@ -423,11 +435,87 @@ class ComplianceItem(Base):
 class Timesheet(Base):
     __tablename__ = "timesheets"
     id: Mapped[int] = pk()
-    worker_id: Mapped[int] = mapped_column(ForeignKey("workers.id"))
+    worker_id: Mapped[int] = mapped_column(ForeignKey("workers.id"), index=True)
+    week_ending: Mapped[date] = mapped_column(index=True)
+    hours: Mapped[float]  # units: hours, or days for day-rate contractors
+    rate: Mapped[float]  # pay rate claimed on the sheet
+    seeded_error: Mapped[str | None]  # answer key for the tests; modules never read it
+    client_id: Mapped[int] = mapped_column(ForeignKey("clients.id"), default=1)
+    charge_rate: Mapped[float] = mapped_column(default=0)
+    unit: Mapped[str] = mapped_column(default="hour")
+    days: Mapped[list] = mapped_column(JSON, default=list)  # Monday to Sunday
+    status: Mapped[str] = mapped_column(default="submitted")  # submitted | approved | queried | void
+    source: Mapped[str] = mapped_column(default="portal")  # portal | email | client portal
+    submitted_at: Mapped[datetime] = mapped_column(default=now)
+    approved_by: Mapped[str | None]
+    approved_at: Mapped[datetime | None]
+    invoice_id: Mapped[int | None] = mapped_column(index=True)
+    token: Mapped[str] = mapped_column(default="", index=True)
+    note: Mapped[str | None]
+    resolution: Mapped[str | None]  # accepted | corrected, after a flag was checked
+    resolved_by: Mapped[str | None]
+
+
+class TempOrder(Base):
+    """An open temp vacancy from a client."""
+    __tablename__ = "temp_orders"
+    id: Mapped[int] = pk()
+    client_id: Mapped[int] = mapped_column(ForeignKey("clients.id"))
+    contact_id: Mapped[int] = mapped_column(ForeignKey("contacts.id"))
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    role: Mapped[str]
+    sector: Mapped[str]
+    city: Mapped[str]
+    country: Mapped[str]
+    unit: Mapped[str] = mapped_column(default="hour")
+    pay_rate: Mapped[float]
+    charge_rate: Mapped[float]
+    start_date: Mapped[date]
+    weeks: Mapped[int]
+    shift: Mapped[str]
+    skills: Mapped[list] = mapped_column(JSON, default=list)
+    headcount: Mapped[int] = mapped_column(default=1)
+    filled: Mapped[int] = mapped_column(default=0)
+    status: Mapped[str] = mapped_column(default="open")  # open | filled
+    opened_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Invoice(Base):
+    """A client invoice. Net amounts only: the accounting system adds tax."""
+    __tablename__ = "invoices"
+    id: Mapped[int] = pk()
+    number: Mapped[str]
+    client_id: Mapped[int] = mapped_column(ForeignKey("clients.id"), index=True)
     week_ending: Mapped[date]
-    hours: Mapped[float]
-    rate: Mapped[float]
-    seeded_error: Mapped[str | None]
+    net: Mapped[float]
+    currency: Mapped[str]
+    status: Mapped[str] = mapped_column(default="draft")  # draft | sent | paid | disputed | void
+    lines: Mapped[list] = mapped_column(JSON, default=list)
+    terms_days: Mapped[int] = mapped_column(default=30)
+    issued_on: Mapped[date | None]
+    due_on: Mapped[date | None]
+    paid_on: Mapped[date | None]
+    dispute_note: Mapped[str | None]
+    reminders: Mapped[int] = mapped_column(default=0)
+    last_reminder_at: Mapped[datetime | None]
+    escalated_at: Mapped[datetime | None]
+
+
+class Offer(Base):
+    """A new assignment offered to a worker, or an extension asked of a client. A person confirms every change."""
+    __tablename__ = "offers"
+    id: Mapped[int] = pk()
+    kind: Mapped[str]  # redeploy | extension
+    worker_id: Mapped[int] = mapped_column(ForeignKey("workers.id"), index=True)
+    order_id: Mapped[int | None]
+    weeks: Mapped[int | None]
+    status: Mapped[str] = mapped_column(default="drafted")  # drafted | sent | accepted | declined | confirmed | withdrawn
+    token: Mapped[str] = mapped_column(index=True)
+    approval_id: Mapped[int | None]
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    responded_at: Mapped[datetime | None]
+    reason: Mapped[str | None]
+    confirmed_by: Mapped[str | None]
 
 
 class SeedTruth(Base):

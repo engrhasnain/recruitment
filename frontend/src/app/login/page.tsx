@@ -8,6 +8,7 @@ const PEOPLE = [
   { email: "eleanor@tarnwick.example", name: "Eleanor Marsh", role: "Owner", does: "Sees the pipeline, risk, data quality and cost" },
   { email: "daniel@tarnwick.example", name: "Daniel Okafor", role: "Consultant", does: "Approves outreach, submissions and offers" },
   { email: "ingrid@tarnwick.example", name: "Ingrid Vos", role: "Compliance", does: "Signs off checks and approves deletions" },
+  { email: "omar@tarnwick.example", name: "Omar Haddad", role: "Finance", does: "Approves invoices, reminders and escalations" },
 ];
 
 export default function Login() {

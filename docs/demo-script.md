@@ -7,6 +7,7 @@
    - Tab 1: **Owner** (Eleanor)
    - Tab 2: **Consultant** (Daniel)
    - Tab 3: **Compliance** (Ingrid)
+   - Tab 4, only for a temp or contract agency: **Finance** (Omar)
 3. Press **Reset demo** in any tab, then refresh the other two.
 4. Have `docs/sample-cv.docx` ready if you plan to show the CV upload.
 
@@ -60,10 +61,23 @@ Say at the start: "This is a fictional agency. Every person and company is gener
 - **Data clean-up**: duplicates, with the reasons they match.
 - **Compliance** (tab 3): the first worker is on assignment with an expired check. Open the second one, who cannot start until every check is signed off.
 
+For a temp or contract agency, swap the quick tour for the temp desk below.
+
 ## 19 to 20 min: Close (tab 1)
 
 - **Audit log**: everything you just did is listed, with names.
-- **Six-week install**: what happens each week and what the client needs to provide.
+- **Four-week install**: what happens each week and what the client needs to provide. Say: "Demos run on our cloud. Once you buy, it runs in your own cloud account."
+
+## Temp desk, 5 minutes (for a temp or contract agency)
+
+1. Tab 2, **Timesheets and invoices**. "Last week: 41 people expected, 37 timesheets in, 6 missing, 10 flagged."
+2. Read two flags aloud: 62 hours with no signed opt-out, and a pay rate that does not match the assignment. Press **Void duplicate** on a sheet sent twice, and **Use assignment rate** on the rate one.
+3. Press **Draft reminders** under Missing timesheets. Show one in **Approvals** and click **Open the worker timesheet page**: the worker fills in the week on a phone.
+4. Paste an emailed timesheet into **Timesheet sent by email or text** and press **Read the hours**. Nothing is saved until a person checks it.
+5. Scroll to **Margin by assignment**: pay, charge and margin per worker, before employer costs.
+6. Tab 2, **Redeployment**. The first card ends within 3 days and has no matches, because a right-to-work check has expired. On the next card, read the reasons on the top match, then press **Draft offer** and **Approve and send**. Click **Open the worker page** and press **Yes, I want it**. Back in Redeployment, press **Confirm assignment**: "Saying yes moves nothing. A consultant confirms."
+7. Tab 4 (Finance), **Timesheets and invoices**, **Draft invoices**. Every line is an approved timesheet at the assignment rate. Approve one in **Approvals**.
+8. **Credit control**: what clients owe by age. Press **Draft reminders**, then **Escalate** on an account over 60 days. "It never moves money, runs payroll or calculates tax."
 
 ## Extras, if there is time or someone asks
 

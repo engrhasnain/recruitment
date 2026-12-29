@@ -15,5 +15,6 @@ AGENCY = _load("agency.json")
 COMPLIANCE = _load("compliance_rules.json")
 LANGUAGE = _load("language_flags.json")
 SIGNALS = _load("hiring_signals.json")["templates"]
+TEMP = _load("temp.json")
 SECRET = os.environ.get("AGENCY_SECRET", "demo-only-secret-change-for-a-client-instance")
 DEMO_PASSWORD = os.environ.get("AGENCY_DEMO_PASSWORD", "demo1234")

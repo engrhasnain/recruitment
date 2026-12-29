@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { Activity, BriefcaseBusiness, ChartNoAxesColumn, CheckCheck, DatabaseZap, FileText, FolderSync, Gauge, Globe, Handshake, LogOut, Map, Menu, MessageSquareText, MessagesSquare, RotateCcw, ShieldCheck, TimerReset, Workflow } from "lucide-react";
+import { Activity, BriefcaseBusiness, ChartNoAxesColumn, CheckCheck, DatabaseZap, FileText, FolderSync, Gauge, Globe, Handshake, LogOut, Map, Menu, MessageSquareText, MessagesSquare, Receipt, Repeat, RotateCcw, ShieldCheck, TimerReset, Workflow } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,9 +12,10 @@ const NAV = [
   { head: "Win clients", items: [["/pipeline", "Client pipeline", Handshake]] },
   { head: "Find and screen", items: [["/reactivation", "Database reactivation", DatabaseZap], ["/intake", "Job intake and ads", BriefcaseBusiness], ["/screening", "Candidate screening", MessagesSquare]] },
   { head: "Submit and close", items: [["/packs", "Submission packs", FileText], ["/feedback", "Client feedback", MessageSquareText], ["/offers", "Offers and guarantees", Activity]] },
+  { head: "Temp desk", items: [["/timesheets", "Timesheets and invoices", Receipt], ["/redeploy", "Redeployment", Repeat]] },
   { head: "Operate", items: [["/hygiene", "Data clean-up", FolderSync], ["/compliance", "Compliance", ShieldCheck]] },
   { head: "Control", items: [["/audit", "Audit log", ChartNoAxesColumn], ["/rules", "Region rules", Globe], ["/usage", "Time and AI cost", TimerReset]] },
-  { head: "Next", items: [["/roadmap", "Roadmap modules", Map], ["/deployment", "Six-week install", Workflow]] },
+  { head: "Next", items: [["/roadmap", "Roadmap modules", Map], ["/deployment", "Four-week install", Workflow]] },
 ] as const;
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -58,7 +59,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             ))}
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-soft" title={me.llm === "live" ? "Drafts are written by Claude" : "No API key is set, so drafts come from the built-in offline engine"}>{me.llm === "live" ? "AI: live" : "AI: offline drafting"}</span>
+            <span className="text-soft" title={me.llm_provider === "free" ? "Drafts are written by a free model. Use fake data only." : me.llm === "live" ? "Drafts are written by Claude" : "No API key is set, so drafts come from the built-in offline engine"}>{me.llm_provider === "free" ? "AI: free model" : me.llm === "live" ? "AI: Claude" : "AI: offline drafting"}</span>
             <button disabled={!!busy} className="rounded border border-line px-2.5 py-1 font-medium hover:bg-wash disabled:opacity-50" title={me.clock_offset_hours ? `The demo clock is ${Math.round(me.clock_offset_hours / 24)} day(s) ahead` : "Move the demo clock to trigger timers"}
               onClick={() => run("clock", async () => { await api.post("/demo/advance", { hours: 24 }); return "The demo clock moved forward one day."; })}>Skip 1 day{me.clock_offset_hours ? ` (+${Math.round(me.clock_offset_hours / 24)})` : ""}</button>
             <button disabled={!!busy} className="inline-flex items-center gap-1.5 rounded border border-line px-2.5 py-1 font-medium hover:bg-wash disabled:opacity-50"

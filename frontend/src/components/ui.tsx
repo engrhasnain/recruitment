@@ -119,11 +119,13 @@ export const Evidence = ({ items, title = "Evidence" }: { items: Any[]; title?: 
   </div>
 );
 
+const LINKS: Record<string, string> = { c: "Open the candidate page", f: "Open the client feedback page", b: "Open the booking page", w: "Open the worker timesheet page", o: "Open the answer page", ts: "Open the client approval page" };
+
 /** Plain text with the demo's own page links made clickable. */
 export const Linked = ({ text }: { text: string }) => (
   <>
-    {text.split(/(\/[cfb]\/[\w.\-]+)/).map((p, i) => i % 2 ? (
-      <a key={i} href={p} target="_blank" rel="noreferrer" className="break-all font-medium text-link underline">{p.startsWith("/c/") ? "Open the candidate page" : p.startsWith("/f/") ? "Open the client feedback page" : "Open the booking page"}</a>
+    {text.split(/(\/(?:[cfbwo]|ts)\/[\w.\-]+)/).map((p, i) => i % 2 ? (
+      <a key={i} href={p} target="_blank" rel="noreferrer" className="break-all font-medium text-link underline">{LINKS[p.split("/")[1]] ?? "Open the page"}</a>
     ) : <span key={i}>{p}</span>)}
   </>
 );

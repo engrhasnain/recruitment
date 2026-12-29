@@ -21,7 +21,7 @@ from .core import approvals, audit, llm, regions  # noqa: E402
 from .core.security import current_user, make_token  # noqa: E402
 from .db import PG, SNAPSHOT, engine, advance, clock_offset_hours, get_db, has_snapshot, load_clock, now, restore_snapshot, Session  # noqa: E402
 from .models import Approval, AtsWrite, AuditEvent, Client, Job, LlmUsage, Placement, Submission, Task, Timing, User  # noqa: E402
-from .modules import m1, m2, m3, m4, m5, m6, m7, m8, m9, rules  # noqa: E402
+from .modules import m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, rules  # noqa: E402
 from .settings import AGENCY, CONFIG, DEMO_PASSWORD, REGIONS, SECRET  # noqa: E402
 
 
@@ -80,7 +80,7 @@ def person(u):
 @api.get("/me")
 def me(db=Depends(get_db), user=Depends(current_user)):
     pending = db.query(Approval).filter_by(status="pending", needs_role=user.role)
-    return {"user": person(user), "agency": AGENCY["agency"]["name"], "llm": llm.mode(), "now": now(), "clock_offset_hours": clock_offset_hours(), "pending": pending.count(),
+    return {"user": person(user), "agency": AGENCY["agency"]["name"], "llm": llm.mode(), "llm_provider": llm.provider(), "now": now(), "clock_offset_hours": clock_offset_hours(), "pending": pending.count(),
             "regions": {k: {"name": v["name"], "currency": v["symbol"]} for k, v in REGIONS.items()}, "unconfirmed_rules": regions.unconfirmed()}
 
 
@@ -181,7 +181,8 @@ def ats_writes(db=Depends(get_db), user=Depends(current_user)):
 @api.get("/tasks")
 def tasks(db=Depends(get_db), user=Depends(current_user)):
     m6.flag_missed(db)
-    return [{"id": t.id, "title": t.title, "detail": t.detail, "module": t.module, "at": t.at} for t in db.query(Task).filter_by(owner_id=user.id, done=False).order_by(Task.id.desc())]
+    m11.flag_ending(db)
+    return [{"id": t.id, "title": t.title, "detail": t.detail, "module": t.module, "at": t.at} for t in db.query(Task).filter_by(owner_id=user.id, done=False).order_by(Task.at.desc(), Task.id.desc())]
 
 
 @api.post("/tasks/{tid}/done")
@@ -292,9 +293,9 @@ def forward(body: Forward, user=Depends(current_user)):
 
 @api.get("/health")
 def health(db=Depends(get_db)):
-    return {"ok": True, "clients": db.query(Client).count(), "llm": llm.mode()}
+    return {"ok": True, "clients": db.query(Client).count(), "llm": llm.mode(), "llm_provider": llm.provider()}
 
 
-for r in (m1.router, m2.router, m2.public, m3.router, m4.router, m5.router, m5.public, m6.router, m6.public, m7.router, m8.router, m9.router, rules.router):
+for r in (m1.router, m2.router, m2.public, m3.router, m4.router, m5.router, m5.public, m6.router, m6.public, m7.router, m8.router, m9.router, m10.router, m10.public, m11.router, m11.public, rules.router):
     api.include_router(r)
 app.include_router(api)

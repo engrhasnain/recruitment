@@ -252,7 +252,7 @@ for (let run = 1; run <= runs; run++) {
     await owner.getByText(/AI cost for one placement/).waitFor();
 
     step = "control screens and install plan (19 to 20 min)";
-    for (const [label, name] of [["Audit log", "audit"], ["Region rules", "rules"], ["Time and AI cost", "usage"], ["Roadmap modules", "roadmap"], ["Six-week install", "deployment"]]) {
+    for (const [label, name] of [["Audit log", "audit"], ["Region rules", "rules"], ["Time and AI cost", "usage"], ["Roadmap modules", "roadmap"], ["Four-week install", "deployment"]]) {
       await nav(owner, label);
       await owner.getByRole("heading", { level: 1, name: label }).waitFor();
       await owner.waitForTimeout(300);

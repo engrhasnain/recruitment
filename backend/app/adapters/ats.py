@@ -1,9 +1,10 @@
 """ATS adapter. Modules only use these methods, so a real ATS replaces this file and nothing else."""
 from typing import Protocol
 
-from ..models import AtsWrite, Candidate, Client, Contact, Job, Placement, Submission
+from ..models import AtsWrite, Candidate, Client, Contact, Job, Placement, Submission, TempOrder, Worker
 
-ENTITIES = {"candidate": Candidate, "client": Client, "contact": Contact, "job": Job, "submission": Submission, "placement": Placement}
+ENTITIES = {"candidate": Candidate, "client": Client, "contact": Contact, "job": Job, "submission": Submission, "placement": Placement,
+            "worker": Worker, "temp_order": TempOrder}
 
 
 class AtsAdapter(Protocol):

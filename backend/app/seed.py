@@ -12,11 +12,12 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import insert
 
 from .core.match import an
+from .core.money import money
 from .cv_lines import LINES, PLAIN
 from .db import PG, Base, DemoState, Session, engine, fix_sequences, now, reset_clock, save_snapshot
-from .models import (AuditEvent, CalendarEvent, Candidate, Client, ComplianceItem, ConsentRecord, Contact, HiringSignal, Job,
-                     Placement, RiskSignal, SeedTruth, Submission, Timesheet, User, Worker)
-from .settings import AGENCY, COMPLIANCE, SIGNALS
+from .models import (AuditEvent, CalendarEvent, Candidate, Client, ComplianceItem, ConsentRecord, Contact, HiringSignal, Invoice, Job,
+                     Placement, RiskSignal, SeedTruth, Submission, TempOrder, Timesheet, User, Worker)
+from .settings import AGENCY, COMPLIANCE, REGIONS, SIGNALS, TEMP
 
 CITIES = {"GB": ["London", "Manchester", "Leeds", "Bristol", "Birmingham", "Edinburgh"],
           "US": ["New York", "Austin", "Chicago", "Boston", "Denver"],
@@ -72,7 +73,8 @@ STAFF = [("Eleanor Marsh", "owner", "Managing Director"), ("Daniel Okafor", "con
          ("Sophie Larkspur", "consultant", "Consultant"), ("Marcus Tennant", "consultant", "Consultant"), ("Aisha Rahimi", "consultant", "Senior Consultant"),
          ("Tom Brackley", "consultant", "Consultant"), ("Julia Steiner", "consultant", "Consultant, DACH"), ("Ben Holloway", "consultant", "Resourcer"),
          ("Nadia Petrov", "consultant", "Consultant"), ("Chris Adeyemi", "consultant", "Consultant"), ("Laura Finch", "consultant", "Senior Consultant"),
-         ("Pieter de Wit", "consultant", "Consultant, Benelux"), ("Grace Monroe", "consultant", "Consultant, US")]
+         ("Pieter de Wit", "consultant", "Consultant, Benelux"), ("Grace Monroe", "consultant", "Consultant, US"),
+         ("Omar Haddad", "finance", "Finance Manager")]
 
 
 def build(verbose=True):
@@ -96,7 +98,7 @@ def build(verbose=True):
     def employer():
         return f"{r.choice(NAME_A)} {r.choice(r.choice(list(NAME_B.values())))}"
 
-    # --- People at the agency: 12 consultants, an owner and a compliance lead
+    # --- People at the agency: 12 consultants, an owner, a compliance lead and a finance manager
     users = [dict(id=i, name=n, role=ro, title=t, email=f"{n.split()[0].lower()}@{AGENCY['agency']['domain']}") for i, (n, ro, t) in enumerate(STAFF, 1)]
     cons = [u["id"] for u in users if u["role"] == "consultant"]
     hero = cons[0]
@@ -307,30 +309,229 @@ def build(verbose=True):
         p["guarantee_end"] = p["start_date"] + timedelta(days=cl["guarantee_days"])
         recents.append(p["id"])
 
-    # --- Temp workers and their compliance checks
+    # --- Temp desk (config/temp.json): temp clients, workers, open orders, timesheets and invoices.
+    # Its own random stream, so changing it leaves the permanent-desk data exactly as it was.
+    t, T = random.Random(cfg["random_seed"] + 7), TEMP
+    temp_clients, ops, ap = {}, {}, {}
+    desk = {"GB": [hero, 5, 7], "US": [14], "DE": [8], "NL": [13]}   # consultants who run the temp desk
+    approver = {"Industrial and logistics": "Site Operations Manager", "Care": "Registered Manager", "Office support": "Office Manager"}
+    for country, rows in T["clients"].items():
+        for nm, sector, city in rows:
+            cid = len(clients) + 1
+            clients.append(dict(id=cid, name=nm, sector=sector, city=city, country=country, owner_id=t.choice(desk[country]), fee_pct=20, guarantee_days=60,
+                                protection_months=12, terms_version="Temp ToB 2025-2"))
+            temp_clients.setdefault(country, []).append(clients[-1])
+            dom = nm.split()[0].lower()
+            for role_name in (approver[sector], t.choice(["Accounts Payable Lead", "Finance Manager", "Purchase Ledger Supervisor"])):
+                f, last = t.choice(FIRST[country]), t.choice(LAST[country])
+                k = len(contacts) + 1
+                contacts.append(dict(id=k, client_id=cid, name=f"{f} {last}", role=role_name, email=f"{f}.{last}{k}@{dom}-{cid}.example".lower(),
+                                     phone=f"{DIAL[country]} 00 {700000 + k}", email_consent=False, sole_trader=False))
+                by_client.setdefault(cid, []).append(contacts[-1])
+            ops[cid], ap[cid] = by_client[cid][0], by_client[cid][1]
+
+    W0 = today - timedelta(days=today.weekday() + 1)    # the last full week (Monday to Sunday): the one being processed now
+    mon0 = W0 - timedelta(days=6)
+    PATTERN = "GB GB US GB DE GB NL GB GB US GB DE GB NL GB US".split()
+    CONTRACT_SECTOR = {"Contract Data Engineer": "Technology", "Interim Financial Controller": "Finance", "Contract Project Engineer": "Engineering"}
+    ENDING = {13: 2, 14: 3, 15: 6, 16: 7, 17: 10, 18: 12, 19: 13}   # working assignments that end within 14 days
+    taken = {x["a"] for x in truth} | {x["b"] for x in truth} | {s["candidate_id"] for s in subs} | {placements[p - 1]["candidate_id"] for p in recents}
+    pool = [c for c in cands[nj * 5 + 200:base] if c["id"] not in taken]
     workers, items, expiring = [], [], set(COMPLIANCE["expiring"])
     for i in range(1, cfg["workers"] + 1):
-        c = cands[nj * 5 + 200 + i * 7]
-        kind = r.choice(["temp", "temp", "contract"] + (["umbrella"] if c["country"] == "GB" else []))
-        cl = r.choice([x for x in active if x["country"] == c["country"]])
-        working = i > 6
-        workers.append(dict(id=i, candidate_id=c["id"], name=c["name"], country=c["country"], type=kind, client_id=cl["id"], role=c["title"] or "Operator",
-                            rate=float(r.randint(18, 62)), assignment_start=today + timedelta(days=-r.randint(20, 120) if working else r.randint(3, 12)),
-                            assignment_end=today + timedelta(days=r.choice([13, 30, 60, 90, 120])), ready=working,
-                            umbrella={"company": f"{r.choice(NAME_A)} Umbrella (fictional)", "recheck_on": str(today + timedelta(days=r.randint(10, 180)))} if kind == "umbrella" else None))
-        for k, nm in enumerate(COMPLIANCE[c["country"]][kind]):
-            days = {7: 5, 8: 6, 9: 12, 10: 13, 11: 25, 12: 28, 13: -3}.get(i, r.randint(60, 700)) if nm in expiring else None
-            done = working or (k < 2 and i != 2)
+        country = PATTERN[(i - 1) % len(PATTERN)]
+        kind = "contract" if i % 11 == 0 else "umbrella" if country == "GB" and i % 13 == 0 else "temp"
+        if i in (20, 24, 47):
+            kind = "temp"
+        status = "starting" if i <= 6 else "working" if i <= 46 else "available"
+        if kind == "temp":
+            sector = t.choices(list(T["roles"]), [55, 25, 20])[0]
+            if i in (20, 24, 47):
+                sector = "Industrial and logistics"
+            role_name = t.choice(list(T["roles"][sector]))
+            spec = T["roles"][sector][role_name]
+            cl = t.choice([x for x in temp_clients[country] if x["sector"] == sector])
+            unit, pay = "hour", round(t.uniform(*spec["pay"][country]) * 20) / 20
+            charge, shift = round(pay * t.uniform(*T["markup"][country]), 2), spec["shift"]
+        else:
+            role_name = t.choice(list(T["contract_roles"]))
+            spec, sector = T["contract_roles"][role_name], CONTRACT_SECTOR[role_name]
+            cl = t.choice([x for x in active if x["country"] == country and x["sector"] == sector] or [x for x in active if x["country"] == country])
+            unit, pay = "day", float(round(t.uniform(*spec["day"][country]) / 5) * 5)
+            charge, shift = float(round(pay * t.uniform(*T["contract_markup"]))), "Mon to Fri, day rate"
+        skills = t.sample(spec["skills"], t.choice([3, 4, 4]))
+        c = next(x for x in pool if x["country"] == country and x["name"] not in {w["name"] for w in workers})   # one name, one worker: no mix-ups on screen
+        pool.remove(c)
+        before = t.choice([x for x in temp_clients[country] if x["id"] != cl["id"]])["name"] if kind == "temp" else employer()
+        c.update(title=role_name, sector=sector, skills=skills, city=cl["city"], consent=True, consent_at=ago(t.randint(0, 6)), last_activity=ago(t.randint(0, 6)),
+                 availability="Immediate" if status == "available" else "On assignment", salary_expectation=None, ats_status="Placed before",
+                 history=[{"title": role_name, "company": cl["name"], "from": f"{today - timedelta(days=t.randint(60, 300)):%b %Y}", "to": None,
+                           "points": [f"{role_name} on {shift[0].lower() + shift[1:]}", f"Strong attendance record; skills used: {', '.join(skills[:2]).lower()}"]},
+                          {"title": role_name, "company": before, "from": f"{today - timedelta(days=t.randint(400, 900)):%b %Y}", "to": f"{today - timedelta(days=t.randint(320, 390)):%b %Y}",
+                           "points": [f"Covered {t.choice(['peak season', 'long-term absence', 'a new contract start', 'a site move'])} for the client"]}])
+        if status == "starting":
+            start = today + timedelta(days=t.randint(3, 12))
+            end = start + timedelta(weeks=t.choice([8, 12, 16]))
+        elif status == "working":
+            start = today - timedelta(days=t.randint(45, 200))
+            end = today + timedelta(days=ENDING[i]) if i in ENDING else today + timedelta(days=t.choice([30, 45, 60, 90, 120]))
+            if i == 20:
+                start = mon0 + timedelta(days=2)    # a new starter who began on Wednesday
+            if i == 21:
+                start = mon0 - timedelta(days=14)
+        else:
+            end = mon0 + timedelta(days=3) if i == 47 else W0 - timedelta(days=7 * (i - 47)) if i <= 49 else today - timedelta(days=t.randint(40, 75))
+            start = end - timedelta(days=t.randint(60, 300))
+        owner = hero if i in (15, 17, 18) else cl["owner_id"] if cl["owner_id"] in desk[country] else t.choice(desk[country])
+        workers.append(dict(id=i, candidate_id=c["id"], name=c["name"], country=country, type=kind, client_id=cl["id"], role=role_name, rate=pay, charge_rate=charge, unit=unit,
+                            sector=sector, city=cl["city"], skills=skills, shift=shift, max_hours=60 if i == 24 else 48, opted_out=i == 24, status=status, owner_id=owner,
+                            assignment_start=start, assignment_end=end, ready=status != "starting", token=f"{tokens.getrandbits(96):024x}",
+                            umbrella={"company": f"{t.choice(NAME_A)} Umbrella (fictional)", "recheck_on": str(today + timedelta(days=t.randint(10, 180)))} if kind == "umbrella" else None))
+        for k, nm in enumerate(COMPLIANCE[country][kind]):
+            days = {7: 5, 8: 6, 9: 12, 10: 13, 11: 25, 12: 28, 13: -3, 60: -10}.get(i, t.randint(60, 700)) if nm in expiring else None
+            done = status != "starting" or (k < 2 and i != 2)
             received = done or i % 2 == 0
             items.append(dict(worker_id=i, name=nm, status="signed_off" if done else ("received" if received else "missing"),
                               evidence_ref=f"DOC-{i:03d}-{k + 1}" if received else None, expires_on=today + timedelta(days=days) if days is not None and received else None,
-                              checked_by="Ingrid Vos" if done else None, checked_at=ago(r.randint(5, 60)) if done else None))
-    sheets = []
-    for i in range(cfg["timesheets"]):
-        w = workers[i % len(workers)]
-        err = ["hours over limit", "rate mismatch", "duplicate"][i % 3] if i < cfg["timesheet_errors"] else None
-        sheets.append(dict(worker_id=w["id"], week_ending=today - timedelta(days=today.weekday() + 3 + 7 * (i // len(workers))),
-                           hours=76.0 if err == "hours over limit" else r.choice([37.5, 40.0, 32.0]), rate=w["rate"] + (6 if err == "rate mismatch" else 0), seeded_error=err))
+                              checked_by="Ingrid Vos" if done else None, checked_at=ago(t.randint(5, 60)) if done else None))
+    W = {w["id"]: w for w in workers}
+
+    def week_days(w, monday):
+        sh = w["shift"]
+        if w["unit"] == "day":
+            d = [1, 1, 1, 1, 1 if t.random() > 0.15 else 0, 0, 0]
+        elif "12-hour" in sh:
+            d = t.choice([[12, 12, 0, 0, 0, 12, 12], [0, 0, 12, 12, 12, 0, 0], [12, 0, 12, 0, 12, 0, 12], [0, 12, 12, 0, 0, 12, 0]])
+        elif "some weekends" in sh:
+            d = t.choice([[8, 8, 0, 8, 8, 0, 8], [8, 8, 8, 8, 0, 8, 0], [8, 8, 8, 8, 8, 0, 0]])
+        elif "08:30" in sh or "09:00" in sh:
+            d = t.choice([[7.5] * 5 + [0, 0], [7.5] * 5 + [0, 0], [7.5, 7.5, 7.5, 7.5, 0, 0, 0]])
+        elif "5 out of 7" in sh:
+            d = t.choice([[9, 9, 9, 0, 9, 9, 0], [9, 9, 9, 9, 9, 0, 0]])
+        else:
+            d = t.choice([[8] * 5 + [0, 0], [8] * 5 + [0, 0], [8] * 5 + [5, 0], [8, 8, 8, 8, 6, 0, 0]])
+        return [h if w["assignment_start"] <= monday + timedelta(days=k) <= w["assignment_end"] else 0 for k, h in enumerate(d)]
+
+    # The ten seeded errors, all in the open week. Worker 24 has a signed opt-out, so 55 hours is not an error.
+    hourly = [w["id"] for w in workers if w["status"] == "working" and w["unit"] == "hour" and w["id"] not in ENDING and w["id"] not in (20, 21, 24)]
+    over, mismatch, dup, missing = hourly[:3], hourly[3:6], hourly[6:8], hourly[8:12]
+    missing += [w["id"] for w in workers if w["status"] == "working" and w["unit"] == "day" and w["id"] not in ENDING][:2]
+    OVER_DAYS = [[12, 12, 12, 12, 10, 4, 0], [10.5, 10.5, 10.5, 10.5, 10.5, 6, 0], [12, 12, 12, 12, 12, 6, 0]]
+    sheets, sid = [], 0
+
+    def sheet(w, week, days, **kw):
+        nonlocal sid
+        sid += 1
+        sheets.append(dict(id=sid, worker_id=w["id"], client_id=w["client_id"], week_ending=week, days=days, hours=float(sum(days)), rate=w["rate"], charge_rate=w["charge_rate"],
+                           unit=w["unit"], token=f"{tokens.getrandbits(96):024x}", source="portal", invoice_id=None, note=None, resolution=None, resolved_by=None,
+                           submitted_at=min(t0 - timedelta(hours=2), datetime.combine(week, t0.time()).replace(hour=t.randint(17, 21)) + timedelta(hours=t.randint(0, 30))), **kw))
+        return sheets[-1]
+
+    for back in range(4, -1, -1):
+        week = W0 - timedelta(weeks=back)
+        monday = week - timedelta(days=6)
+        for w in workers:
+            if w["status"] == "starting" or w["assignment_end"] < monday or w["assignment_start"] > week or (back == 0 and w["id"] in missing):
+                continue
+            days = week_days(w, monday)
+            err = None
+            if back == 0 and w["id"] in over:
+                days, err = OVER_DAYS[over.index(w["id"])], "hours over limit"
+            if back == 0 and w["id"] == 24:
+                days = [10, 10, 10, 10, 10, 5, 0]
+            if back == 0 and w["id"] == 20:
+                days, err = [8, 8, 8, 8, 8, 0, 0], "outside assignment dates"     # claims Monday and Tuesday, before the start
+            if back == 0 and w["id"] == 47:
+                days, err = [8, 8, 8, 8, 8, 0, 0], "outside assignment dates"     # claims Friday, after the assignment ended
+            if not sum(days):
+                continue
+            ap_name = ops[w["client_id"]]["name"] if w["client_id"] in ops else by_client[w["client_id"]][0]["name"]
+            approved = back > 0 or t.random() < 0.6
+            row = sheet(w, week, days, seeded_error=err, status="approved" if approved else "submitted", approved_by=ap_name if approved else None, approved_at=None)
+            if approved:
+                row["approved_at"] = min(t0 - timedelta(hours=1), row["submitted_at"] + timedelta(hours=t.randint(3, 40)))
+            if back == 0 and w["id"] in mismatch:
+                row["rate"] = round(w["rate"] + [1.5, 2.0, -1.25][mismatch.index(w["id"])], 2)
+                row["seeded_error"] = "rate mismatch"
+            if back == 0 and w["id"] in dup:     # sent again by email the next day
+                again = sheet(w, week, list(days), seeded_error="duplicate", status="submitted", approved_by=None, approved_at=None)
+                again["source"], again["submitted_at"] = "email", row["submitted_at"] + timedelta(hours=t.randint(20, 30))
+    while len(sheets) > cfg["timesheets"]:   # keep the total at the configured size by trimming the oldest clean week
+        sheets.remove(next(x for x in reversed(sheets) if x["week_ending"] == W0 - timedelta(weeks=4)))
+    for n, x in enumerate(sorted(sheets, key=lambda x: (x["week_ending"], x["worker_id"], x["submitted_at"])), 1):
+        x["id"] = n
+
+    # --- Invoices: one per client per week. The last four weeks come from the timesheets above; older weeks are history.
+    sym = {c: REGIONS[c]["symbol"] for c in REGIONS}
+    terms = {c["id"]: t.choice(T["payment_days"]) for c in clients}
+    slow = {temp_clients["GB"][2]["id"]: range(14, 23), temp_clients["US"][2]["id"]: range(3, 7), temp_clients["GB"][6]["id"]: range(7, 11)}
+    disputes = {(temp_clients["GB"][0]["id"], 3): "Client says 6 hours on one shift were not worked. Waiting for the site sign-in sheet.",
+                (temp_clients["NL"][0]["id"], 4): "The client's accounts team needs a purchase order number on the invoice before it can be paid."}
+    groups = {}
+    for x in sheets:
+        if x["week_ending"] < W0:
+            groups.setdefault((x["client_id"], x["week_ending"]), []).append(x)
+    for back in range(5, 23):
+        week = W0 - timedelta(weeks=back)
+        monday = week - timedelta(days=6)
+        covered = {w["client_id"] for w in workers if w["status"] != "starting" and w["assignment_start"] <= week and w["assignment_end"] >= monday}
+        for w in workers:
+            late = w["client_id"] in slow and w["client_id"] not in covered and w["status"] != "starting"   # the slow payers had people there before too
+            if late:
+                w = {**w, "assignment_start": monday, "assignment_end": week}
+            if late or (w["status"] != "starting" and w["assignment_start"] <= week and w["assignment_end"] >= monday):
+                days = week_days(w, monday)
+                if sum(days):
+                    groups.setdefault((w["client_id"], week), []).append(dict(id=None, worker_id=w["id"], hours=float(sum(days)), charge_rate=w["charge_rate"], unit=w["unit"]))
+    invoices = []
+    for n, ((cid, week), rows) in enumerate(sorted(groups.items(), key=lambda g: (g[0][1], g[0][0])), 1):
+        cl = clients[cid - 1]
+        lines = [{"sheet_id": x["id"], "worker": W[x["worker_id"]]["name"], "role": W[x["worker_id"]]["role"], "units": x["hours"], "unit": x["unit"], "rate": x["charge_rate"],
+                  "amount": float(money(x["hours"], x["charge_rate"]))} for x in rows]
+        issued = week + timedelta(days=2)
+        due = issued + timedelta(days=terms[cid])
+        back = (W0 - week).days // 7
+        inv = dict(id=n, number=f"TT-{issued.year}-{1180 + n:04d}", client_id=cid, week_ending=week, net=float(sum(money(x["hours"], x["charge_rate"]) for x in rows)),
+                   currency=sym[cl["country"]], lines=lines, terms_days=terms[cid], issued_on=issued, due_on=due, status="sent", paid_on=None, dispute_note=None,
+                   reminders=0, last_reminder_at=None, escalated_at=None)
+        if (cid, back) in disputes:
+            inv["status"], inv["dispute_note"] = "disputed", disputes[(cid, back)]
+        elif cid in slow and back in slow[cid]:
+            if due < today - timedelta(days=7):
+                inv["reminders"], inv["last_reminder_at"] = min(2, (today - due).days // 14), ago(t.randint(8, 12))
+        else:
+            paid = due + timedelta(days=t.randint(-6, 8))
+            if paid < today:
+                inv["status"], inv["paid_on"] = "paid", paid
+        invoices.append(inv)
+        for x in rows:
+            if x["id"]:
+                next(s for s in sheets if s["id"] == x["id"])["invoice_id"] = n
+
+    # --- Open temp orders. Every assignment ending soon has some work to move to, except where the reason is the point.
+    orders = []
+
+    def order(cl, role_name, start_in, city=None):
+        spec = T["roles"][cl["sector"]][role_name]
+        pay = round(t.uniform(*spec["pay"][cl["country"]]) * 20) / 20
+        orders.append(dict(id=len(orders) + 1, client_id=cl["id"], contact_id=ops[cl["id"]]["id"], owner_id=cl["owner_id"], role=role_name, sector=cl["sector"], city=city or cl["city"],
+                           country=cl["country"], unit="hour", pay_rate=pay, charge_rate=round(pay * t.uniform(*T["markup"][cl["country"]]), 2), start_date=today + timedelta(days=start_in),
+                           weeks=t.choice([4, 6, 8, 12, 26]), shift=spec["shift"], skills=t.sample(spec["skills"], 3), headcount=t.choice([1, 1, 2, 3, 4]), filled=0, status="open",
+                           opened_at=ago(t.randint(1, 12))))
+
+    for wid in (15, 16, 17, 18):
+        w = W[wid]
+        if w["unit"] != "hour":
+            continue
+        same = [c for c in temp_clients[w["country"]] if c["sector"] == w["sector"]]
+        same = [c for c in same if c["id"] != w["client_id"]] or same
+        order(same[0], w["role"], ENDING[wid] + 1)
+        order(same[-1], w["role"], ENDING[wid] + t.randint(2, 6))
+        order(t.choice(same), t.choice(list(T["roles"][same[0]["sector"]])), ENDING[wid] + t.randint(0, 9))
+    for country, n in (("GB", 8), ("US", 3), ("DE", 3), ("NL", 2)):
+        for _ in range(n):
+            cl = t.choice(temp_clients[country])
+            order(cl, t.choice(list(T["roles"][cl["sector"]])), t.randint(1, 21))
 
     # --- Hiring signals: a static file stands in for live feeds
     signals = []
@@ -356,7 +557,8 @@ def build(verbose=True):
 
     with Session() as db:
         for model, rows in [(User, users), (Client, clients), (Contact, contacts), (Candidate, cands), (Job, jobs), (Placement, placements), (Submission, subs),
-                            (RiskSignal, risks), (Worker, workers), (ComplianceItem, items), (Timesheet, sheets), (HiringSignal, signals), (CalendarEvent, busy),
+                            (RiskSignal, risks), (Worker, workers), (ComplianceItem, items), (Timesheet, sheets), (Invoice, invoices), (TempOrder, orders),
+                            (HiringSignal, signals), (CalendarEvent, busy),
                             (SeedTruth, truth)]:
             for k in range(0, len(rows), 2000):
                 db.execute(insert(model), rows[k:k + 2000])
@@ -374,7 +576,7 @@ def build(verbose=True):
     save_snapshot()
     if verbose:
         print(f"Loaded {AGENCY['agency']['name']} (synthetic) in {time.perf_counter() - started:.1f}s: {len(cands):,} candidates, {len(clients)} clients, "
-              f"{len(placements):,} placements, {len(jobs)} jobs, {len(subs)} submissions, {len(workers)} workers")
+              f"{len(placements):,} placements, {len(jobs)} jobs, {len(subs)} submissions, {len(workers)} workers, {len(sheets)} timesheets, {len(invoices)} invoices, {len(orders)} temp orders")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,50 @@
+{
+  "_note": "Temp and contract desk settings. Rates are illustrative for the demo, not market data. Charge rate = pay rate x markup; the markup covers the employer's costs and the agency margin.",
+  "cutoff": {"weekday": "Monday", "hour": 12, "text": "Timesheets for last week are due by Monday 12:00."},
+  "hours_limit": {"default": 48, "opted_out": 60, "text": "Weekly hours above the worker's limit are flagged. 48 hours, or 60 where the worker has opted out in writing."},
+  "payment_days": [14, 30, 30, 30, 45],
+  "reminders": [
+    {"after_days": 7, "tone": "friendly", "text": "A friendly reminder"},
+    {"after_days": 21, "tone": "firm", "text": "A firm reminder with a statement"},
+    {"after_days": 45, "tone": "escalate", "text": "Escalate to the client's finance lead and the account owner"}
+  ],
+  "escalate_after_days": 60,
+  "redeploy_alert_days": [14, 7, 3],
+  "currency": {"GB": "£", "US": "$", "DE": "€", "NL": "€"},
+  "markup": {"GB": [1.34, 1.42], "US": [1.48, 1.58], "DE": [1.88, 2.02], "NL": [1.86, 1.98]},
+  "contract_markup": [1.14, 1.2],
+  "roles": {
+    "Industrial and logistics": {
+      "Warehouse Operative": {"skills": ["Pick and pack", "RF scanner", "Manual handling", "Stock rotation"], "pay": {"GB": [12.9, 13.6], "US": [18.5, 21.0], "DE": [14.6, 15.4], "NL": [15.1, 15.9]}, "shift": "Days, Mon to Fri 06:00 to 14:00"},
+      "Forklift Driver": {"skills": ["Counterbalance licence", "Reach truck", "Loading bays", "Manual handling"], "pay": {"GB": [14.0, 15.5], "US": [20.0, 24.0], "DE": [16.0, 17.5], "NL": [16.5, 18.0]}, "shift": "Rotating earlies and lates"},
+      "HGV Class 2 Driver": {"skills": ["Category C licence", "Driver CPC", "Tachograph", "Multi-drop"], "pay": {"GB": [16.5, 18.5], "US": [27.0, 32.0], "DE": [17.5, 19.5], "NL": [18.0, 20.0]}, "shift": "Days, 5 out of 7"},
+      "Production Operative": {"skills": ["Line work", "Quality checks", "GMP", "Manual handling"], "pay": {"GB": [12.85, 13.5], "US": [18.0, 20.5], "DE": [14.6, 15.2], "NL": [15.0, 15.8]}, "shift": "4 on 4 off, 12-hour shifts"}
+    },
+    "Care": {
+      "Healthcare Assistant": {"skills": ["Personal care", "Medication support", "Moving and handling", "Care Certificate"], "pay": {"GB": [13.25, 15.0], "US": [19.5, 23.0], "DE": [16.0, 18.0], "NL": [17.0, 19.0]}, "shift": "Days and nights, 12-hour shifts"},
+      "Support Worker": {"skills": ["Personal care", "Learning disability support", "Moving and handling", "Record keeping"], "pay": {"GB": [13.0, 14.5], "US": [19.0, 22.0], "DE": [15.5, 17.0], "NL": [16.5, 18.0]}, "shift": "Days, some weekends"}
+    },
+    "Office support": {
+      "Receptionist": {"skills": ["Front desk", "Switchboard", "Microsoft Office", "Customer service"], "pay": {"GB": [13.0, 14.5], "US": [19.0, 22.0], "DE": [15.5, 17.0], "NL": [16.0, 17.5]}, "shift": "Mon to Fri 08:30 to 17:00"},
+      "Administrator": {"skills": ["Data entry", "Microsoft Office", "Diary management", "Customer service"], "pay": {"GB": [13.5, 15.5], "US": [21.0, 25.0], "DE": [16.5, 19.0], "NL": [17.0, 19.5]}, "shift": "Mon to Fri 09:00 to 17:30"},
+      "Accounts Assistant": {"skills": ["Purchase ledger", "Reconciliations", "Xero", "Microsoft Excel"], "pay": {"GB": [14.5, 17.0], "US": [23.0, 27.0], "DE": [18.0, 21.0], "NL": [18.5, 21.0]}, "shift": "Mon to Fri 09:00 to 17:30"}
+    }
+  },
+  "contract_roles": {
+    "Contract Data Engineer": {"skills": ["SQL", "Python", "Airflow", "Data modelling"], "day": {"GB": [500, 600], "US": [680, 820], "DE": [640, 760], "NL": [660, 780]}},
+    "Interim Financial Controller": {"skills": ["Month-end close", "IFRS reporting", "Budgeting", "Team leadership"], "day": {"GB": [550, 650], "US": [720, 860], "DE": [680, 800], "NL": [700, 820]}},
+    "Contract Project Engineer": {"skills": ["Project planning", "Site coordination", "Risk management", "Budget tracking"], "day": {"GB": [400, 480], "US": [560, 660], "DE": [520, 620], "NL": [540, 640]}}
+  },
+  "clients": {
+    "GB": [["Brackenfell Distribution Ltd", "Industrial and logistics", "Leeds"], ["Corvane Foods Ltd", "Industrial and logistics", "Manchester"], ["Hallowick Logistics Ltd", "Industrial and logistics", "Birmingham"],
+           ["Elmsgrave Care Homes Ltd", "Care", "Bristol"], ["Willowcastor Living Ltd", "Care", "Manchester"], ["Pellworth Property Services Ltd", "Office support", "London"],
+           ["Kilnmarsh Packaging Ltd", "Industrial and logistics", "Leeds"], ["Ravensholt Housing Association", "Office support", "Birmingham"], ["Sedgewyn Health Partners Ltd", "Care", "Leeds"],
+           ["Northolme Freight Ltd", "Industrial and logistics", "Manchester"]],
+    "US": [["Duskwater Fulfillment Inc", "Industrial and logistics", "Chicago"], ["Ridgewyn Senior Living Inc", "Care", "Austin"], ["Lowmarch Business Services Inc", "Office support", "New York"],
+           ["Ironmere Plastics Inc", "Industrial and logistics", "Denver"], ["Glenholt Medical Group Inc", "Care", "Boston"]],
+    "DE": [["Eskdon Lagerlogistik GmbH", "Industrial and logistics", "Hamburg"], ["Valemont Pflegedienste GmbH", "Care", "Munich"], ["Oakhanger Verpackung GmbH", "Industrial and logistics", "Cologne"],
+           ["Umberleigh Büroservice GmbH", "Office support", "Berlin"]],
+    "NL": [["Saltmere Distributie BV", "Industrial and logistics", "Rotterdam"], ["Tidewell Zorggroep BV", "Care", "Utrecht"], ["Netherby Voedingsmiddelen BV", "Industrial and logistics", "Eindhoven"],
+           ["Juniperre Kantoordiensten BV", "Office support", "Amsterdam"]]
+  }
+}
