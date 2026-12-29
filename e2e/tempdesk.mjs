@@ -55,7 +55,7 @@ try {
   const worker = (await con.locator("table").last().locator("tbody tr td:nth-child(2)").first().textContent()).trim();
   await con.getByLabel("Paste the message").fill(`Hi, my hours for w/e 20/12/2026: Mon 8, Tue 8, Wed 7.5, Thu 8, Fri 6. Thanks, ${worker}`);
   await btn(con, "Read the hours").click();
-  await con.getByText(/Read by offline drafting engine/).waitFor();
+  await con.getByText(/^Read by .+\(timesheet_extract/).waitFor();   // offline engine or the AI model
   await shot(con, "pasted-timesheet");
 
   step = "redeployment offer";

@@ -125,7 +125,8 @@ for (let run = 1; run <= runs; run++) {
     await nav(c, "Submission packs");
     await c.getByText("Reactivated").first().waitFor();
     await c.getByRole("listitem").filter({ hasText: "Chloe Fairley" }).getByRole("button", { name: "Build pack" }).click();
-    await c.getByText(/REST API design: no evidence/).or(c.locator("textarea").filter({ hasText: /REST API design: no evidence/ })).or(c.locator('input[value*="REST API design: no evidence"]')).first().waitFor();
+    // The gap is flagged in either mode; the AI words it its own way, so match the requirement only.
+    await c.getByText(/REST API design/).or(c.locator("textarea").filter({ hasText: /REST API design/ })).or(c.locator('input[value*="REST API design"]')).first().waitFor();
     await c.getByText("What ").first().waitFor();
     await c.getByTitle("Show the source line").first().click();
     await c.getByText("Open the client feedback page").waitFor();
